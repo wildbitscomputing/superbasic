@@ -143,8 +143,7 @@ DoResync:
 ; ************************************************************************************************
 ;
 ;		Check if current position is end of program or end of page.
-;		Called via .cget0 macro.
-;		- If offset != 0: returns A=offset, Z clear (more lines on this page)
+;		Called via .cget0 macro with A = 0.
 ;		- If offset = 0 and last page: returns A=0, Z set (end of program)
 ;		- If offset = 0 and more pages: advances to next page, returns A=new offset
 ;		Clobbers A and X; preserves Y.
@@ -152,8 +151,6 @@ DoResync:
 ; ************************************************************************************************
 
 DoCheckEnd:
-		lda 	(codePtr) 					; get offset byte
-		bne 	_DCERet 					; non-zero = have more lines, done
 		;
 		;		Offset is 0. Check if there are more pages.
 		;

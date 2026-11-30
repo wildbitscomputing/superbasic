@@ -18,10 +18,13 @@
 
 cget 	.macro 								; get character
 		lda 	(codePtr),y
-		.endm 
+		.endm
 
-cget0 	.macro 								; get offset; auto-advances past page boundaries
-		jsr 	DoCheckEnd
+cget0 	.macro								; get offset; auto-advances past page boundaries
+		lda 	(codePtr) 					; get offset byte
+		bne 	_ret						; non-zero = have more lines, done
+		jsr 	DoCheckEnd					; offset is 0, check if there are more pages
+    _ret:
 		.endm
 
 cset 	.macro 								; update character
@@ -68,7 +71,7 @@ cskipdatablock .macro
 		sec 								; add size +1 hence SEC
 		adc 	(codePtr),y
 		tay 								; make current position.
-		.endm	
+		.endm
 
 ; ************************************************************************************************
 ;
