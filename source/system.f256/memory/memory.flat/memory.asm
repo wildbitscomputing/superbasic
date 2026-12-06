@@ -88,6 +88,7 @@ _MICopyDone:
 ;		On entry: codePtr points to current line (first byte is offset/length)
 ;		On exit: codePtr points to next line. A, X modified.
 ;		Handles page boundary crossing when codePtr+1 reaches $40 (end of slot 1).
+;		DoNextLineCarry continues after the low-byte update when carry is set.
 ;
 ; ************************************************************************************************
 
@@ -97,6 +98,7 @@ DoNextLine:
 		adc 	codePtr						; add to low byte of codePtr
 		sta 	codePtr
 		bcc 	_DNLDone					; no carry, done
+DoNextLineCarry = *
 		inc 	codePtr+1 					; handle carry into high byte
 		bit 	codePtr+1 					; test bit 6: $40 = 0100_0000
 		bvs 	_DNLCrossPage 				; V set = crossed $3FFF into $4000

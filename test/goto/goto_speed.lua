@@ -1,4 +1,4 @@
-local MAX_TICKS = 2200
+local MAX_TICKS = 1800
 
 return function(output)
     local screen = output.text()

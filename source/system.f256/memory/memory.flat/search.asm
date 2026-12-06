@@ -24,16 +24,16 @@ MemorySearch:
 		stx 	zTemp0+1
 		.cresetcodepointer 					; point to start of program memory
 		;
-		;		Search loop. 
+		;		Search loop.
 		;
-_MTAXLoop:	
+_MTAXLoop:
 		.cget0 								; get next line offset.
-		clc 
+		clc
 		beq 	_MTAXExit 					; reached end, exit with CC.
 
 		ldy 	#1 							; calculate current line# - requested line#
-		.cget 	
-		sec 	
+		.cget
+		sec
 		sbc 	zTemp0
 		sta 	zTemp1 						; save interim to set Z
 
@@ -43,12 +43,18 @@ _MTAXLoop:
 		ora 	zTemp1 						; will set Z if result is zero, doesn't affect carry flag
 
 		beq 	_MTAXExit	 				; found so exit (CS will be set)
-		bcs 	_MTAXExit 					; current < required exit
+		bcs 	_MTAXExit 					; current > required, exit
 
-		.cnextline 		 					; failed, try next line.		
+		; inline first part of `cnextline`/`DoNextLine` to speed up the search
+		; skip `clc`, carry is already clear here
+		lda 	(codePtr)					; get current line length
+		adc 	codePtr
+		sta 	codePtr
+		bcc 	_MTAXLoop
+		jsr 	DoNextLineCarry
 		bra 	_MTAXLoop
 
-_MTAXExit:		
+_MTAXExit:
 		rts
 
 
